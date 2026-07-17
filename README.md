@@ -1,6 +1,11 @@
 # LocalPass
 
+> [!WARNING]
+> This extension was built entirely using AI. I only use it to store testing accounts. Do not use LocalPass to store real passwords, personal accounts, production credentials, or any other sensitive information. It has not received an independent security audit.
+
 LocalPass is a small, local-only Chrome password manager intended for development and testing accounts.
+
+LocalPass is available under the [MIT License](LICENSE).
 
 ## Features
 
