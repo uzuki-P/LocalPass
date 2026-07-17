@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../content.css">
+  <style>div, section, button { max-width: none; transform: none; background: #b454b8; }</style>
+</head>
+<body class="popup">
+  <main class="content">
+    <section id="vault">
+      <div class="popup-list">
+        <article class="entry">
+          <div class="entry-icon">C</div>
+          <div class="entry-main"><div class="entry-title">crm-staging.onecorecrm.com</div><div class="entry-meta">one.core@onecorecrm.com</div></div>
+          <div class="entry-actions"><button>Fill</button><button>Email</button><button>Password</button></div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <form><input id="email" type="email" name="email"><input id="password" type="password"></form>
+  <script>
+    window.chrome = { runtime: {
+      onMessage: { addListener() {} },
+      sendMessage: async () => ({ ok: true, entries: [{ id: "1", label: "CRM", email: "tester@example.com", password: "secret" }] })
+    } };
+  </script>
+  <script src="../content.js"></script>
+  <script>
+    setTimeout(() => {
+      document.querySelector("#email").focus();
+      document.querySelector("#email").dispatchEvent(new InputEvent("input", { bubbles: true, data: "t" }));
+      setTimeout(() => {
+        const row = document.querySelector(".popup-list .entry");
+        const popupFits = row.getBoundingClientRect().right <= 360;
+        const extensionHost = document.querySelector(".localpass-host");
+        const suggestion = extensionHost?.shadowRoot?.querySelector(".picker");
+        const emailSuggests = Boolean(suggestion);
+        const suggestionFits = suggestion ? suggestion.getBoundingClientRect().width <= 310 : false;
+        const account = suggestion?.querySelector(".account");
+        account?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, composed: true }));
+        account?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, composed: true }));
+        account?.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, composed: true }));
+        account?.dispatchEvent(new MouseEvent("click", { bubbles: true, composed: true }));
+        const fillsForm = document.querySelector("#email").value === "tester@example.com" && document.querySelector("#password").value === "secret";
+        const pageIsIntact = document.documentElement.scrollWidth <= innerWidth;
+        document.body.dataset.result = popupFits && emailSuggests && suggestionFits && fillsForm && pageIsIntact ? "PASS" : `FAIL popupFits=${popupFits} emailSuggests=${emailSuggests} suggestionFits=${suggestionFits} fillsForm=${fillsForm} pageIsIntact=${pageIsIntact}`;
+      }, 50);
+    }, 100);
+  </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LocalPass Vault</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar"><div class="brand"><span class="logo">◆</span> LocalPass</div><div class="row"><button id="export" class="button secondary hidden">Export</button><button id="import" class="button secondary">Import</button><button id="lock" class="button secondary hidden">Lock</button></div></header>
+    <main class="content">
+      <section id="auth" class="card auth-card">
+        <h1 id="auth-title">Unlock LocalPass</h1><p id="auth-help" class="muted">Your test credentials are encrypted on this device.</p>
+        <form id="auth-form">
+          <div class="field"><label for="master">Master password</label><input id="master" type="password" minlength="8" autocomplete="current-password" required autofocus></div>
+          <div id="confirm-field" class="field hidden"><label for="confirm">Confirm password</label><input id="confirm" type="password" minlength="8" autocomplete="new-password"></div>
+          <button id="auth-submit" class="button" type="submit">Unlock</button><div id="auth-message" class="message"></div>
+        </form>
+      </section>
+      <section id="vault" class="hidden">
+        <div class="row"><div class="grow"><h1>Your test accounts</h1><p class="muted">Stored locally and matched by hostname.</p></div><button id="add" class="button">Add account</button></div>
+        <div class="toolbar"><input id="search" type="search" placeholder="Search by name, URI, or email"></div>
+        <div id="entries" class="grid"></div>
+        <div id="vault-message" class="message"></div>
+        <section class="settings">
+          <h2>Security</h2>
+          <form id="password-form" class="split">
+            <div><div class="field"><label for="current-password">Current master password</label><input id="current-password" type="password" autocomplete="current-password" required></div></div>
+            <div><div class="field"><label for="new-password">New master password</label><input id="new-password" type="password" minlength="8" autocomplete="new-password" required></div></div>
+            <div><button class="button secondary" type="submit">Change master password</button><div id="password-message" class="message"></div></div>
+          </form>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <div id="edit-modal" class="modal hidden">
+    <form id="edit-form" class="card">
+      <div class="row"><h2 class="grow" id="edit-title">Add account</h2><button type="button" class="button icon secondary" data-close>×</button></div>
+      <input id="entry-id" type="hidden"><input id="entry-created" type="hidden">
+      <div class="field"><label for="label">Name</label><input id="label" placeholder="Local admin"></div>
+      <div class="field"><label for="uri">URI</label><input id="uri" type="text" placeholder="http://localhost:3000" required></div>
+      <div class="field"><label for="email">Email or username</label><input id="email" autocomplete="off" required></div>
+      <div class="field"><label for="password">Password</label><div class="row"><input id="password" class="grow" autocomplete="off" required><button id="generate" type="button" class="button secondary">Generate</button></div></div>
+      <div class="field"><label for="notes">Notes</label><textarea id="notes" placeholder="Optional testing notes"></textarea></div>
+      <div class="actions"><button class="button" type="submit">Save account</button><button type="button" class="button secondary" data-close>Cancel</button></div>
+      <div id="edit-message" class="message"></div>
+    </form>
+  </div>
+  <input id="import-file" type="file" accept="application/json,.json" hidden>
+  <script type="module" src="manager.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LocalPass</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="popup">
+  <div class="app">
+    <header class="topbar"><div class="brand"><span class="logo">◆</span> LocalPass</div><button id="lock" class="button secondary hidden">Lock</button></header>
+    <main class="content">
+      <section id="auth" class="card">
+        <h2 id="auth-title">Unlock your vault</h2>
+        <p id="auth-help" class="muted">Use your master password to access local test accounts.</p>
+        <form id="auth-form">
+          <div class="field"><label for="master">Master password</label><input id="master" type="password" minlength="8" autocomplete="current-password" required autofocus></div>
+          <div id="confirm-field" class="field hidden"><label for="confirm">Confirm password</label><input id="confirm" type="password" minlength="8" autocomplete="new-password"></div>
+          <button id="auth-submit" class="button" type="submit">Unlock</button>
+          <div id="auth-message" class="message" role="status"></div>
+        </form>
+      </section>
+      <section id="vault" class="hidden">
+        <div class="toolbar"><input id="search" type="search" placeholder="Search this site or all accounts"><button id="add" class="button">Add</button></div>
+        <div id="site-note" class="muted"></div>
+        <div id="entries" class="popup-list"></div>
+        <div class="actions"><button id="manage" class="button secondary grow">Manage all passwords</button></div>
+        <div id="vault-message" class="message"></div>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
