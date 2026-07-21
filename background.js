@@ -1,17 +1,26 @@
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const ITERATIONS = 310000;
+const ICON_SIZES = [16, 32];
+const AUTH_EVENTS = new Set(["setup", "unlock", "lock", "import"]);
+let grayscaleIconCache = null;
 
 chrome.runtime.onInstalled.addListener(() => {
   chrome.storage.session.setAccessLevel({ accessLevel: "TRUSTED_CONTEXTS" });
+  updateIcon().catch(() => {});
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   handleMessage(message, sender)
-    .then((result) => sendResponse({ ok: true, ...result }))
+    .then((result) => {
+      sendResponse({ ok: true, ...result });
+      if (AUTH_EVENTS.has(message.type)) updateIcon().catch(() => {});
+    })
     .catch((error) => sendResponse({ ok: false, error: error.message }));
   return true;
 });
+
+updateIcon().catch(() => {});
 
 async function handleMessage(message, sender) {
   switch (message.type) {
@@ -217,4 +226,36 @@ function toBase64(bytes) {
 
 function fromBase64(value) {
   return Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
+}
+
+async function updateIcon() {
+  const { configured, locked } = await getStatus();
+  if (configured && !locked) {
+    await chrome.action.setIcon({ path: { 16: "icons/icon16.png", 32: "icons/icon32.png" } });
+  } else {
+    await chrome.action.setIcon({ imageData: await getGrayscaleIconData() });
+  }
+}
+
+async function getGrayscaleIconData() {
+  if (!grayscaleIconCache) {
+    const entries = await Promise.all(ICON_SIZES.map(async (size) => [size, await toGrayscaleIcon(size)]));
+    grayscaleIconCache = Object.fromEntries(entries);
+  }
+  return grayscaleIconCache;
+}
+
+async function toGrayscaleIcon(size) {
+  const response = await fetch(chrome.runtime.getURL(`icons/icon${size}.png`));
+  const bitmap = await createImageBitmap(await response.blob());
+  const canvas = new OffscreenCanvas(size, size);
+  const ctx = canvas.getContext("2d");
+  ctx.drawImage(bitmap, 0, 0, size, size);
+  const imageData = ctx.getImageData(0, 0, size, size);
+  const data = imageData.data;
+  for (let i = 0; i < data.length; i += 4) {
+    const gray = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+    data[i] = data[i + 1] = data[i + 2] = gray;
+  }
+  return imageData;
 }
